@@ -1,0 +1,44 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: sample-flask-app
+  namespace: default
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: sample-flask-app
+  template:
+    metadata:
+      labels:
+        app: sample-flask-app
+    spec:
+      containers:
+        - name: app
+          image: anandskd/sample-flask-app:latest
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 8000
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: sample-flask-app
+  namespace: default
+  labels:
+    app: sample-flask-app
+spec:
+  selector:
+    app: sample-flask-app
+  ports:
+    - name: http-metrics       # 👈 name is required
+      port: 8000
+      targetPort: 8000
+
